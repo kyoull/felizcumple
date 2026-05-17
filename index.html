@@ -1,0 +1,1140 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Happy Birthday, Brayan ♡</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@400;600;700&family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=Lato:wght@300;400&display=swap" rel="stylesheet" />
+
+  <style>
+    /* ════════════════════════════════════════════
+       VARIABLES
+    ════════════════════════════════════════════ */
+    :root {
+      --bg:          #8b1a2a;
+      --bg-dark:     #5a0e1a;
+      --paper:       #fdf6ee;
+      --paper-aged:  #f5e8d4;
+      --paper-lines: rgba(120,80,40,0.13);
+      --gold:        #c9893c;
+      --gold-lt:     #e8b96a;
+      --rose:        #c04060;
+      --tape:        rgba(255,230,170,0.68);
+      --ink:         #3a2010;
+      --ink-lt:      #6a4828;
+      --white:       #ffffff;
+      --fs: 'Dancing Script', cursive;
+      --fe: 'Cormorant Garamond', serif;
+      --fb: 'Lato', sans-serif;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { width:100%; height:100%; overflow:hidden; }
+
+    body {
+      font-family: var(--fb);
+      font-weight: 300;
+      background: var(--bg-dark);
+      /* Textura de papel viejo */
+      background-image:
+        radial-gradient(ellipse at 15% 15%, rgba(180,30,50,.35) 0%, transparent 55%),
+        radial-gradient(ellipse at 85% 85%, rgba(80,5,15,.5) 0%, transparent 55%),
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='4' height='4'%3E%3Ccircle cx='1' cy='1' r='.4' fill='rgba(0,0,0,.07)'/%3E%3C/svg%3E");
+      background-attachment: fixed;
+    }
+
+    /* ════════════════════════════════════════════
+       SISTEMA DE VISTAS
+       Todas las "páginas" son divs con clase .view
+       Solo una está activa a la vez.
+    ════════════════════════════════════════════ */
+    .view {
+      position: fixed; inset: 0;
+      display: flex; align-items: center; justify-content: center;
+      padding: 1rem;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity .55s ease, transform .55s ease;
+      transform: scale(.97);
+      overflow-y: auto;
+      overflow-x: hidden;
+    }
+    .view.active {
+      opacity: 1;
+      pointer-events: all;
+      transform: scale(1);
+    }
+    /* Entrada desde abajo para sub-secciones */
+    .view.slide-up   { transform: translateY(30px) scale(.98); }
+    .view.slide-up.active { transform: translateY(0) scale(1); }
+
+    /* ════════════════════════════════════════════
+       ELEMENTOS FLOTANTES (corazones / estrellas)
+    ════════════════════════════════════════════ */
+    #floaties {
+      position: fixed; inset: 0;
+      pointer-events: none; z-index: 0; overflow: hidden;
+    }
+    .floatie {
+      position: absolute;
+      opacity: 0;
+      font-size: var(--fs2);
+      animation: floatUp var(--dur) var(--del) infinite ease-in-out;
+    }
+    @keyframes floatUp {
+      0%   { transform: translateY(105vh) rotate(var(--rot)); opacity:0; }
+      15%  { opacity: var(--op); }
+      85%  { opacity: var(--op); }
+      100% { transform: translateY(-8vh) rotate(calc(var(--rot) + 25deg)); opacity:0; }
+    }
+
+    /* ════════════════════════════════════════════
+       REPRODUCTOR DE MÚSICA (flotante)
+    ════════════════════════════════════════════ */
+    #music-player {
+      position: fixed;
+      bottom: 2.5rem; right: 1.4rem;
+      z-index: 200;
+      display: none; /* se muestra al abrir la carta */
+    }
+    #music-player.visible { display: flex; align-items: center; gap: .7rem; }
+
+    #btn-music {
+      width: 48px; height: 48px;
+      border-radius: 50%;
+      border: 2px solid rgba(255,220,160,.6);
+      background: rgba(90,14,26,.85);
+      backdrop-filter: blur(6px);
+      color: var(--gold-lt);
+      font-size: 1.2rem;
+      cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      transition: background .3s, transform .2s;
+      box-shadow: 0 3px 14px rgba(0,0,0,.45);
+    }
+    #btn-music:hover { background: rgba(140,20,40,.9); transform: scale(1.08); }
+    #btn-music.playing { animation: pulseBtn 1.8s infinite; }
+    @keyframes pulseBtn {
+      0%,100%{ box-shadow: 0 3px 14px rgba(0,0,0,.45); }
+      50%    { box-shadow: 0 0 0 6px rgba(200,100,80,.25), 0 3px 14px rgba(0,0,0,.45); }
+    }
+    #music-label {
+      font-family: var(--fs);
+      font-size: 1.1rem;
+      color: rgba(255,220,180,.7);
+      letter-spacing: .04em;
+      text-shadow: 0 1px 4px rgba(0,0,0,.5);
+      /* ★ cambia el nombre de la canción aquí ★ */
+    }
+    /* ================================================================
+       AUDIO ELEMENT — para agregar música:
+       Pon tu archivo .mp3 junto al .html y descomenta la línea
+       <source> dentro del #bg-audio en el HTML de abajo.
+       ================================================================ */
+
+    /* ════════════════════════════════════════════
+       ░░░  VISTA 1 — INTRO  ░░░
+    ════════════════════════════════════════════ */
+    #view-intro {
+      flex-direction: column;
+      gap: 0;
+      background: transparent;
+      z-index: 10;
+    }
+
+    /* Fondo intro con degradado + placeholder para foto de portada */
+    #intro-bg {
+      position: absolute; inset: 0; z-index: 0;
+      /* ================================================================
+         FOTO DE PORTADA (intro)
+         Descomenta y cambia la URL cuando tengas la foto:
+         background: url("portada.jpg") center/cover no-repeat;
+         ================================================================ */
+      background: radial-gradient(ellipse at center, #7a1525 0%, #1e040a 100%);
+    }
+    #intro-bg::after {
+      content:''; position:absolute; inset:0;
+      background: rgba(10,1,3,.4);
+    }
+
+    /* Doodles SVG intro */
+    .intro-svg {
+      position: absolute; pointer-events:none; opacity:.2;
+    }
+    .intro-svg-tl { top:4%; left:3%;  width: clamp(70px,16vw,130px); }
+    .intro-svg-br { bottom:5%; right:3%; width: clamp(60px,14vw,110px); transform:scaleX(-1); }
+
+    .intro-inner {
+      position: relative; z-index:2;
+      display:flex; flex-direction:column; align-items:center;
+      gap: 1.4rem; text-align:center; padding:1rem;
+    }
+    .intro-eyebrow {
+      font-family: var(--fb);
+      font-size: clamp(.6rem,1.8vw,.75rem);
+      letter-spacing:.35em; text-transform:uppercase;
+      color:rgba(255,200,160,.6);
+      opacity:0; animation: fadeUp 1.1s .3s forwards;
+    }
+    /* ★ TÍTULO INTRO — cambia "Brayan" en el HTML ★ */
+    .intro-title {
+      font-family: var(--fs);
+      font-size: clamp(3rem,11vw,6.5rem);
+      font-weight:700; line-height:1.05;
+      color:#fff;
+      text-shadow: 0 0 50px rgba(200,60,80,.9), 0 2px 10px rgba(0,0,0,.6);
+      opacity:0; animation: fadeUp 1.3s .7s forwards;
+    }
+    .intro-title .nm {
+      display:block; color:var(--gold-lt);
+      text-shadow: 0 0 60px rgba(220,150,50,.9), 0 2px 12px rgba(0,0,0,.6);
+    }
+    .intro-tagline {
+      font-family: var(--fe); font-style:italic;
+      font-size: clamp(.8rem,2.5vw,1.05rem);
+      color:rgba(255,225,195,.75);
+      opacity:0; animation: fadeUp 1.1s 1.3s forwards;
+    }
+    #btn-open {
+      margin-top:.5rem;
+      padding:.85rem 3.2rem;
+      background:transparent;
+      border:1.5px solid rgba(220,160,100,.65);
+      color:var(--gold-lt);
+      font-family:var(--fs); font-size:clamp(1rem,3vw,1.35rem);
+      cursor:pointer; border-radius:2px;
+      position:relative; overflow:hidden;
+      transition:color .4s, border-color .4s;
+      opacity:0; animation: fadeUp 1.1s 1.9s forwards;
+    }
+    #btn-open::before {
+      content:''; position:absolute; inset:0;
+      background:linear-gradient(135deg, var(--gold) 0%, var(--rose) 100%);
+      transform:scaleX(0); transform-origin:left;
+      transition:transform .45s cubic-bezier(.4,0,.2,1); z-index:-1;
+    }
+    #btn-open:hover { color:#fff; border-color:transparent; }
+    #btn-open:hover::before { transform:scaleX(1); }
+
+    /* ════════════════════════════════════════════
+       ░░░  VISTA 2 — MENÚ SCRAPBOOK  ░░░
+    ════════════════════════════════════════════ */
+    #view-menu {
+      flex-direction:column;
+      gap:.8rem;
+      z-index: 5;
+      padding: .5rem;
+
+      justify-content:flex-start;
+      padding-top:9rem;
+    }
+
+    .menu-header { text-align:center; margin-bottom:2.5rem; }
+    .menu-date {
+      font-family:var(--fb); font-size:.65rem; letter-spacing:.3em;
+      text-transform:uppercase; color:rgba(255,210,180,.5); margin-bottom:.3rem;
+    }
+    .menu-title {
+      font-family:var(--fs); font-size:clamp(1.8rem,6vw,3rem);
+      color:#fff; line-height:1;
+      text-shadow:0 2px 18px rgba(0,0,0,.5);
+    }
+    .menu-sub {
+      font-family:var(--fe); font-style:italic;
+      font-size:clamp(1rem,2.5vw,1.3rem);
+      color:rgba(255,215,185,.6); margin-top:.2rem;
+    }
+
+    /* Grid de 3 tarjetas */
+    .menu-grid {
+      display:grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: clamp(.7rem,2.2vw,1.4rem);
+      width:100%; max-width:780px;
+      margin: 0 auto;
+    }
+
+    /* ── Tarjeta del menú ── */
+    .menu-card {
+      background: var(--paper);
+      display:flex; flex-direction:column;
+      align-items:center; justify-content:flex-end;
+      padding: 0 .7rem 1.1rem;
+      cursor:pointer;
+      border:none; font:inherit;
+      position:relative; overflow:hidden;
+      box-shadow:
+        0 8px 32px rgba(0,0,0,.5),
+        0 2px 6px rgba(0,0,0,.3),
+        inset 0 0 0 1px rgba(255,230,190,.08);
+      transition: transform .3s ease, box-shadow .3s ease;
+      aspect-ratio: 3/4.2;
+    }
+    /* Textura de papel sutil */
+    .menu-card::after {
+      content:''; position:absolute; inset:0; pointer-events:none;
+      background-image:
+        repeating-linear-gradient(transparent 0px, transparent 23px, rgba(120,80,40,.06) 23px, rgba(120,80,40,.06) 24px);
+      z-index:1;
+    }
+    .menu-card:nth-child(1){ transform: rotate(-3.5deg); }
+    .menu-card:nth-child(2){ transform: rotate( 1.8deg); margin-top: -16px; }
+    .menu-card:nth-child(3){ transform: rotate(-2.2deg); }
+
+    .menu-card:hover {
+      transform: rotate(0deg) scale(1.07) translateY(-8px) !important;
+      box-shadow: 0 20px 55px rgba(0,0,0,.65), 0 4px 12px rgba(0,0,0,.35);
+      z-index: 20;
+    }
+    /* Cinta adhesiva */
+    .menu-card::before {
+      content:''; position:absolute;
+      top:-11px; left:50%; transform:translateX(-50%) rotate(-3deg);
+      width:60px; height:22px;
+      background:var(--tape); border-radius:2px;
+      box-shadow:0 1px 5px rgba(0,0,0,.18);
+      z-index:10;
+    }
+    .menu-card:nth-child(2)::before { transform:translateX(-50%) rotate(4.5deg); }
+    .menu-card:nth-child(3)::before { transform:translateX(-50%) rotate(-5deg); width:50px; }
+
+    /* Área de imagen — ocupa la mayor parte de la tarjeta */
+    .card-img-area {
+      flex:1; width:100%;
+      display:flex; align-items:center; justify-content:center;
+      padding-top: 1.2rem;
+      position:relative; z-index:2;
+      min-height: 0;
+    }
+
+    /* Label al pie */
+    .card-label {
+      font-family: var(--fs);
+      font-size: clamp(1rem,3vw,1.3rem);
+      color: var(--ink); letter-spacing:.05em;
+      position:relative; z-index:3;
+      margin-top:.5rem;
+      text-shadow: 0 1px 0 rgba(255,255,255,.6);
+    }
+
+    /* ── LETTER card illustration ── */
+    .letter-card-svg {
+      width: 85%; max-width: 130px;
+      height: auto;
+      filter: drop-shadow(0 6px 14px rgba(0,0,0,.22));
+      transition: transform .35s ease;
+    }
+    .menu-card:hover .letter-card-svg { transform: scale(1.1) rotate(-4deg) translateY(-5px); }
+
+    /* ── RICE card illustration ── */
+    .rice-card-svg {
+      width: 88%; max-width: 140px;
+      height: auto;
+      filter: drop-shadow(0 6px 16px rgba(0,0,0,.2));
+      transition: transform .35s ease;
+      animation: bobbleCard 3.5s ease-in-out infinite;
+    }
+    @keyframes bobbleCard {
+      0%,100%{ transform:translateY(0) rotate(-2deg); }
+      50%    { transform:translateY(-7px) rotate(2deg); }
+    }
+    .menu-card:hover .rice-card-svg {
+      animation-play-state: paused;
+      transform: scale(1.12) rotate(0deg) translateY(-6px);
+    }
+
+    /* ── CR7 card ── */
+    .cr7-card-inner {
+      width:100%; height:100%;
+      display:flex; flex-direction:column;
+      align-items:center; justify-content:flex-end;
+      position:relative;
+    }
+    /* Fondo degradado rojo/dorado para CR7 */
+    .menu-card.card-cr7 {
+      background: linear-gradient(180deg, #1a0a00 0%, #2d0a0a 40%, #f5e8d4 40%);
+      overflow:hidden;
+    }
+    .menu-card.card-cr7::after {
+      /* Patrón de estrellas doradas en el fondo oscuro */
+      background-image:
+        radial-gradient(circle at 20% 15%, rgba(201,137,60,.25) 0%, transparent 40%),
+        radial-gradient(circle at 80% 25%, rgba(232,185,106,.18) 0%, transparent 35%);
+      z-index:1;
+    }
+    .cr7-card-bg-number {
+      position:absolute; top:-5%; left:50%; transform:translateX(-50%);
+      font-family:var(--fe); font-size: clamp(5rem,18vw,9rem);
+      font-weight:400; color:rgba(201,137,60,.18);
+      line-height:1; pointer-events:none; z-index:2;
+      letter-spacing:-.05em;
+    }
+    /* Placeholder imagen CR7 */
+    .cr7-photo-placeholder {
+      position:relative; z-index:3;
+      width:90%; max-width:130px;
+      aspect-ratio:2/3;
+      background: linear-gradient(160deg, #222 0%, #111 100%);
+      border: 2px dashed rgba(201,137,60,.5);
+      border-radius: 4px;
+      display:flex; flex-direction:column;
+      align-items:center; justify-content:center;
+      gap:.4rem;
+      margin-bottom:.3rem;
+    }
+    .cr7-photo-placeholder .cr7-silhouette-svg {
+      width:70%; height:auto;
+      opacity:.85;
+      filter: drop-shadow(0 4px 10px rgba(201,137,60,.4));
+      transition: transform .35s ease;
+    }
+    .cr7-photo-placeholder .card-silhouette {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: 4px;
+}
+    .menu-card:hover .cr7-photo-placeholder .cr7-silhouette-svg {
+      transform: scale(1.08) translateY(-4px);
+    }
+    .cr7-photo-placeholder .cr7-photo-hint {
+      font-family:var(--fb); font-size:.52rem; letter-spacing:.12em;
+      text-transform:uppercase; color:rgba(201,137,60,.6);
+      text-align:center; line-height:1.4;
+    }
+    /* Badges */
+    .cr7-badge {
+      position:absolute; z-index:4;
+      background:var(--gold);
+      color:#fff; font-family:var(--fb); font-size:.55rem;
+      font-weight:400; letter-spacing:.1em; text-transform:uppercase;
+      padding:.18rem .5rem; border-radius:1px;
+    }
+    .cr7-badge-siuu {
+      top:.6rem; right:.5rem;
+      background: var(--rose);
+      font-family:var(--fs); font-size:.75rem; letter-spacing:.05em;
+      transform: rotate(8deg);
+    }
+    .cr7-badge-goat {
+      top:.6rem; left:.5rem;
+      background: var(--gold);
+      transform: rotate(-6deg);
+      font-size:.55rem;
+    }
+
+    /* ════════════════════════════════════════════
+       ░░░  SECCIONES INTERNAS (Letter / Rice / CR7)  ░░░
+    ════════════════════════════════════════════ */
+    .section-view {
+      flex-direction:column;
+      align-items:center; justify-content:flex-start;
+      padding: 1rem 1rem 2rem;
+      z-index:5;
+    }
+    .section-inner {
+      width:100%; max-width:640px;
+      display:flex; flex-direction:column;
+      gap:1.4rem;
+    }
+
+    /* ── Botón volver ── */
+    .btn-back {
+      align-self:flex-start;
+      background:transparent; border:none;
+      font-family:var(--fs); font-size:1.05rem;
+      color:rgba(255,215,180,.75);
+      cursor:pointer; display:flex; align-items:center; gap:.4rem;
+      padding:.3rem 0;
+      transition:color .25s, transform .25s;
+    }
+    .btn-back:hover { color:#fff; transform:translateX(-3px); }
+
+    /* ════════════════════════════════════════════
+       CARTA ROMÁNTICA (sección Letter)
+    ════════════════════════════════════════════ */
+    .letter-wrap {
+      background:var(--paper);
+      position:relative;
+      padding:2.8rem 2.5rem 3.5rem;
+      box-shadow:0 6px 28px rgba(0,0,0,.45), 0 1px 5px rgba(0,0,0,.2);
+      transform:rotate(-.7deg);
+    }
+    /* Líneas de cuaderno */
+    .letter-wrap::before {
+      content:''; position:absolute; inset:0;
+      top:4rem;
+      background-image: repeating-linear-gradient(
+        transparent 0px, transparent 27px,
+        var(--paper-lines) 27px, var(--paper-lines) 28px
+      );
+      pointer-events:none;
+    }
+    /* Cinta */
+    .letter-wrap::after {
+      content:''; position:absolute;
+      top:-13px; left:50%; transform:translateX(-50%) rotate(-2deg);
+      width:72px; height:25px;
+      background:var(--tape); border-radius:2px;
+      box-shadow:0 1px 4px rgba(0,0,0,.15);
+    }
+    .letter-header {
+      text-align:right;
+      font-family:var(--fb); font-size:.68rem;
+      letter-spacing:.2em; color:var(--ink-lt);
+      margin-bottom:1.4rem; position:relative; z-index:1;
+    }
+    .letter-salutation {
+      font-family:var(--fs); font-size:clamp(1.4rem,4vw,1.9rem);
+      color:var(--ink); margin-bottom:1rem; position:relative; z-index:1;
+    }
+
+    /* ── Bloque de texto editable ── */
+    .text-block {
+      position:relative; z-index:1;
+      width:100%; min-height:80px;
+      font-family:var(--fe); font-size:clamp(.95rem,2.5vw,1.1rem);
+      font-weight:300; line-height:1.9;
+      color:var(--ink); background:transparent; border:none; outline:none;
+      resize:none; font-style:italic;
+    }
+    /* placeholder simulado */
+    .text-block:empty::before {
+      content: attr(data-placeholder);
+      color:rgba(80,40,20,.35); pointer-events:none;
+    }
+    .text-block em { color:var(--rose); }
+
+    .letter-firma {
+      text-align:right; position:relative; z-index:1;
+      margin-top:.8rem;
+    }
+    .letter-firma p {
+      font-family:var(--fs); font-size:clamp(1.1rem,3vw,1.4rem); color:var(--ink-lt);
+    }
+    .letter-firma small {
+      display:block; font-family:var(--fb); font-size:.65rem;
+      letter-spacing:.2em; color:rgba(80,40,20,.4); margin-top:.3rem;
+    }
+
+    /* ════════════════════════════════════════════
+       BOWL DE ARROZ (sección Rice)
+    ════════════════════════════════════════════ */
+    .rice-wrap {
+      display:flex; flex-direction:column; gap:1rem; align-items:center;
+    }
+    .rice-center {
+      font-size: clamp(4rem,16vw,7rem);
+      filter: drop-shadow(0 4px 12px rgba(0,0,0,.35));
+      animation: bobble 3s ease-in-out infinite;
+      line-height:1;
+    }
+    @keyframes bobble {
+      0%,100%{ transform:translateY(0) rotate(-3deg); }
+      50%    { transform:translateY(-8px) rotate(3deg); }
+    }
+
+    /* Notas de papel pequeñas alrededor */
+    .rice-notes {
+      display:grid; grid-template-columns:1fr 1fr;
+      gap:1rem; width:100%;
+    }
+    .rice-note {
+      background:var(--paper-aged);
+      padding:1rem 1rem 1.3rem;
+      box-shadow:0 3px 14px rgba(0,0,0,.3);
+      position:relative;
+    }
+    .rice-note:nth-child(odd)  { transform:rotate(-2.5deg); }
+    .rice-note:nth-child(even) { transform:rotate(2deg); }
+    /* cinta pequeña */
+    .rice-note::before {
+      content:''; position:absolute;
+      top:-9px; left:50%; transform:translateX(-50%);
+      width:40px; height:16px;
+      background:var(--tape); border-radius:2px;
+    }
+    .rice-note .text-block {
+      font-size:clamp(.8rem,2.3vw,.95rem); line-height:1.75;
+    }
+    .rice-note-label {
+      font-family:var(--fs); font-size:.8rem; color:var(--rose);
+      margin-bottom:.3rem; display:block;
+    }
+
+    /* ════════════════════════════════════════════
+       CR7 SECTION
+    ════════════════════════════════════════════ */
+    .cr7-wrap {
+      display:flex; flex-direction:column; gap:1.2rem; align-items:center;
+    }
+    /* Imagen / silueta grande de CR7 */
+    .cr7-hero {
+      width: clamp(100px,28vw,180px);
+      height: auto;
+      filter: drop-shadow(0 4px 16px rgba(0,0,0,.5));
+      animation: heroFloat 4s ease-in-out infinite;
+    }
+    @keyframes heroFloat {
+      0%,100%{ transform:translateY(0); }
+      50%    { transform:translateY(-10px); }
+    }
+    .cr7-header-text {
+      font-family:var(--fs); font-size:clamp(1.5rem,5vw,2.2rem);
+      color:#fff; text-align:center;
+      text-shadow:0 2px 12px rgba(0,0,0,.5);
+    }
+    .cr7-number {
+      font-family:var(--fe); font-size:clamp(3rem,10vw,5rem); font-weight:400;
+      color:var(--gold-lt); line-height:1;
+      text-shadow:0 0 30px rgba(200,150,50,.6);
+      text-align:center;
+    }
+    /* Notas de CR7 */
+    .cr7-notes {
+      display:grid; grid-template-columns:1fr 1fr;
+      gap:1rem; width:100%;
+    }
+    .cr7-note {
+      background:var(--paper);
+      padding:1rem 1rem 1.3rem;
+      box-shadow:0 3px 14px rgba(0,0,0,.35);
+      position:relative;
+    }
+    .cr7-note:nth-child(odd)  { transform:rotate(-1.8deg); }
+    .cr7-note:nth-child(even) { transform:rotate(1.5deg); }
+    .cr7-note::before {
+      content:''; position:absolute;
+      top:-9px; left:50%; transform:translateX(-50%);
+      width:40px; height:16px;
+      background:var(--tape); border-radius:2px;
+    }
+    .cr7-note .text-block {
+      font-size:clamp(.8rem,2.3vw,.95rem); line-height:1.75;
+    }
+    .cr7-note-label {
+      font-family:var(--fs); font-size:.8rem; color:var(--gold);
+      margin-bottom:.3rem; display:block;
+    }
+    /* Una nota que ocupa todo el ancho */
+    .cr7-note.full { grid-column:1/-1; transform:rotate(-.5deg); }
+
+    /* ════════════════════════════════════════════
+       ANIMACIONES UTILITARIAS
+    ════════════════════════════════════════════ */
+    @keyframes fadeUp {
+      from { opacity:0; transform:translateY(22px); }
+      to   { opacity:1; transform:translateY(0); }
+    }
+    @keyframes fadeIn {
+      from { opacity:0; } to { opacity:1; }
+    }
+
+    /* ── Responsive ── */
+    @media(max-width:480px){
+      .menu-grid { gap:.55rem; max-width:100%; }
+      .letter-wrap { padding:2rem 1.4rem 2.8rem; }
+      .rice-notes, .cr7-notes { grid-template-columns:1fr; }
+      .cr7-note.full { grid-column:auto; }
+      .cr7-card-bg-number { font-size: 5rem; }
+    }
+    @media(max-height:640px){
+      #view-menu { gap:.4rem; }
+      .menu-header { margin-bottom:2.5rem; }
+      .menu-grid { gap:.5rem; }
+      .menu-card { aspect-ratio:4/5; }
+    }
+    @media(max-height:500px){
+      .menu-card { aspect-ratio:3/3.5; }
+      .cr7-photo-placeholder { aspect-ratio:1/1.2; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Partículas flotantes -->
+  <div id="floaties"></div>
+
+  <!-- ══════════════════════════════════════════
+       AUDIO DE FONDO
+       Para agregar música:
+       1. Pon tu archivo .mp3 en la misma carpeta que este .html
+       2. Descomenta la línea <source> de abajo
+  ══════════════════════════════════════════ -->
+  <audio id="bg-audio" src="drive.mp3" loop></audio>
+    <!-- ★ DESCOMENTA Y CAMBIA EL NOMBRE DEL ARCHIVO ★ -->
+
+  <!-- Reproductor flotante (aparece al abrir la carta) -->
+  <div id="music-player">
+    <button id="btn-music" title="Reproducir / Pausar">▶</button>
+    <!-- ★ CAMBIA EL NOMBRE DE LA CANCIÓN ★ -->
+    <span id="music-label">dale playy ♪</span>
+  </div>
+
+  <!-- ══════════════════════════════════════════════════════
+       VISTA 1 — INTRO
+  ══════════════════════════════════════════════════════ -->
+  <div class="view active" id="view-intro">
+
+    <div id="intro-bg"></div>
+
+    <!-- Doodle regalo (esquina superior izquierda) -->
+    <svg class="intro-svg intro-svg-tl" viewBox="0 0 120 120" fill="none">
+      <rect x="20" y="55" width="80" height="50" rx="3" stroke="white" stroke-width="2.5"/>
+      <rect x="20" y="40" width="80" height="18" rx="2" stroke="white" stroke-width="2.5"/>
+      <line x1="60" y1="40" x2="60" y2="105" stroke="white" stroke-width="2.5"/>
+      <path d="M60 40 C60 40 40 20 45 12 C50 5 65 15 60 40" stroke="white" stroke-width="2.5"/>
+      <path d="M60 40 C60 40 80 20 75 12 C70 5 55 15 60 40" stroke="white" stroke-width="2.5"/>
+    </svg>
+
+    <!-- Doodle globos (esquina inferior derecha) -->
+    <svg class="intro-svg intro-svg-br" viewBox="0 0 100 130" fill="none">
+      <ellipse cx="35" cy="35" rx="22" ry="28" stroke="white" stroke-width="2.5"/>
+      <path d="M35 63 Q33 75 30 90" stroke="white" stroke-width="2"/>
+      <ellipse cx="70" cy="45" rx="18" ry="23" stroke="white" stroke-width="2"/>
+      <path d="M70 68 Q69 78 66 90" stroke="white" stroke-width="1.8"/>
+      <path d="M28 92 Q35 89 33 97" stroke="white" stroke-width="1.5"/>
+    </svg>
+
+    <div class="intro-inner">
+      <p class="intro-eyebrow">✦ &nbsp; esto es para vos &nbsp; ✦</p>
+
+      <!-- ★ TÍTULO INTRO — CAMBIA "Brayan" ★ -->
+      <h1 class="intro-title">
+        Happy Birthday
+        <span class="nm">Brayan</span>
+      </h1>
+
+      <!-- ★ FRASE DEBAJO ★ -->
+      <p class="intro-tagline">Espero te guste ♡</p>
+
+      <button id="btn-open">Abrir ♡</button>
+    </div>
+
+  </div><!-- fin view-intro -->
+
+
+  <!-- ══════════════════════════════════════════════════════
+       VISTA 2 — MENÚ SCRAPBOOK
+  ══════════════════════════════════════════════════════ -->
+  <div class="view" id="view-menu">
+
+    <div style="display:flex;flex-direction:column;align-items:center;gap:1.6rem;width:100%;max-width:700px;">
+
+      <div class="menu-header">
+        <!-- ★ FECHA ★ -->
+        <p class="menu-date">Mayo · 2025</p>
+        <!-- ★ NOMBRE EN MENÚ ★ -->
+        <h2 class="menu-title">Brayan</h2>
+        <p class="menu-sub">elige algo especial para vos ♡</p>
+      </div>
+
+      <!-- Grid de 3 tarjetas -->
+      <div class="menu-grid">
+
+        <!-- ── CARTA ── -->
+        <button class="menu-card" data-target="view-letter" aria-label="Abrir carta">
+          <div class="card-img-area">
+            <!-- Carta cute aesthetic: sobre con corazón -->
+            <svg class="letter-card-svg" viewBox="0 0 160 140" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <!-- Sombra del sobre -->
+              <rect x="10" y="18" width="140" height="100" rx="6" fill="rgba(0,0,0,.10)"/>
+              <!-- Cuerpo del sobre — papel aged -->
+              <rect x="8" y="14" width="140" height="100" rx="6" fill="#f9edd6"/>
+              <rect x="8" y="14" width="140" height="100" rx="6" stroke="#d4a76a" stroke-width="1.5"/>
+              <!-- Solapa cerrada -->
+              <path d="M8 14 L78 64 L148 14Z" fill="#f0d9b0" stroke="#d4a76a" stroke-width="1.2"/>
+              <!-- Líneas decorativas del papel -->
+              <line x1="28" y1="76" x2="128" y2="76" stroke="#c8a060" stroke-width=".8" stroke-dasharray="3,3" opacity=".5"/>
+              <line x1="28" y1="88" x2="108" y2="88" stroke="#c8a060" stroke-width=".8" stroke-dasharray="3,3" opacity=".35"/>
+              <line x1="28" y1="100" x2="118" y2="100" stroke="#c8a060" stroke-width=".8" stroke-dasharray="3,3" opacity=".25"/>
+              <!-- Sello lacre / corazón central -->
+              <circle cx="78" cy="48" r="14" fill="#c04060" opacity=".92"/>
+              <circle cx="78" cy="48" r="14" stroke="rgba(255,255,255,.3)" stroke-width="1"/>
+              <!-- Corazón en el lacre -->
+              <path d="M78 56 C78 56 64 47 64 40 C64 36 67 33 70.5 33 C73 33 75.5 34.5 78 37 C80.5 34.5 83 33 85.5 33 C89 33 92 36 92 40 C92 47 78 56 78 56Z" fill="white" opacity=".95"/>
+              <!-- Flores decorativas esquinas -->
+              <g opacity=".55" transform="translate(18,20)">
+                <circle cx="0" cy="0" r="4" fill="#e8796a"/>
+                <circle cx="7" cy="0" r="3" fill="#f0a060"/>
+                <circle cx="3.5" cy="-6" r="3" fill="#e8796a"/>
+                <circle cx="3.5" cy="0" r="2" fill="#fde8cc"/>
+              </g>
+              <g opacity=".55" transform="translate(134,20) scale(-1,1)">
+                <circle cx="0" cy="0" r="4" fill="#e8796a"/>
+                <circle cx="7" cy="0" r="3" fill="#f0a060"/>
+                <circle cx="3.5" cy="-6" r="3" fill="#e8796a"/>
+                <circle cx="3.5" cy="0" r="2" fill="#fde8cc"/>
+              </g>
+              <!-- Pequeñas estrellas -->
+              <text x="22" y="108" font-size="9" fill="#c8906a" opacity=".6">✦</text>
+              <text x="130" y="108" font-size="9" fill="#c8906a" opacity=".6">✦</text>
+              <!-- Cinta en el sobre -->
+              <rect x="56" y="108" width="48" height="6" rx="3" fill="rgba(255,200,140,.6)" opacity=".7"/>
+            </svg>
+          </div>
+          <span class="card-label">Letter</span>
+        </button>
+
+        <!-- ── ARROZ ── -->
+        <button class="menu-card" data-target="view-rice" aria-label="Abrir sección arroz">
+          <div class="card-img-area">
+            <!-- Bowl de arroz adorable y detallado -->
+            <svg class="rice-card-svg" viewBox="0 0 160 150" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <!-- Sombra del bowl -->
+              <ellipse cx="80" cy="138" rx="52" ry="8" fill="rgba(0,0,0,.15)"/>
+              <!-- Base del bowl -->
+              <path d="M28 90 Q28 130 80 132 Q132 130 132 90Z" fill="#e8c090"/>
+              <path d="M28 90 Q28 130 80 132 Q132 130 132 90Z" fill="url(#bowlGrad)"/>
+              <!-- Borde del bowl -->
+              <path d="M22 78 Q22 96 80 96 Q138 96 138 78 Q138 66 80 66 Q22 66 22 78Z" fill="#f5d5a5"/>
+              <path d="M22 78 Q22 90 80 90 Q138 90 138 78 Q138 66 80 66 Q22 66 22 78Z" fill="#f0c888"/>
+              <!-- Línea de brillo del borde -->
+              <ellipse cx="80" cy="70" rx="50" ry="8" fill="rgba(255,255,255,.25)"/>
+              <!-- Arroz (granos detallados) -->
+              <ellipse cx="68" cy="74" rx="6" ry="3" fill="white" transform="rotate(-15 68 74)" opacity=".95"/>
+              <ellipse cx="80" cy="70" rx="6" ry="3" fill="white" transform="rotate(5 80 70)" opacity=".95"/>
+              <ellipse cx="93" cy="74" rx="6" ry="3" fill="white" transform="rotate(20 93 74)" opacity=".95"/>
+              <ellipse cx="60" cy="80" rx="5" ry="2.5" fill="white" transform="rotate(-10 60 80)" opacity=".9"/>
+              <ellipse cx="72" cy="82" rx="5.5" ry="2.5" fill="white" transform="rotate(8 72 82)" opacity=".9"/>
+              <ellipse cx="86" cy="80" rx="5.5" ry="2.5" fill="white" transform="rotate(-5 86 80)" opacity=".9"/>
+              <ellipse cx="99" cy="78" rx="5" ry="2.5" fill="white" transform="rotate(15 99 78)" opacity=".9"/>
+              <ellipse cx="64" cy="68" rx="5" ry="2.3" fill="white" transform="rotate(10 64 68)" opacity=".85"/>
+              <ellipse cx="96" cy="66" rx="5" ry="2.3" fill="white" transform="rotate(-12 96 66)" opacity=".85"/>
+              <ellipse cx="80" cy="63" rx="5" ry="2.2" fill="rgba(255,255,255,.8)" transform="rotate(3 80 63)"/>
+              <!-- Shimmer de vapor -->
+              <path d="M70 58 Q68 50 72 44 Q75 50 70 58Z" fill="rgba(200,210,230,.4)" opacity=".6"/>
+              <path d="M80 55 Q79 46 82 40 Q85 46 80 55Z" fill="rgba(200,210,230,.4)" opacity=".5"/>
+              <path d="M90 58 Q89 50 93 45 Q95 50 90 58Z" fill="rgba(200,210,230,.4)" opacity=".55"/>
+              <!-- Palillos -->
+              <rect x="100" y="30" width="3" height="55" rx="1.5" fill="#8B5E3C" transform="rotate(12 100 30)"/>
+              <rect x="112" y="28" width="3" height="55" rx="1.5" fill="#8B5E3C" transform="rotate(5 112 28)"/>
+              <!-- Detalles cute: mejillas/blush en el bowl -->
+              <ellipse cx="38" cy="100" rx="7" ry="4" fill="rgba(255,150,130,.3)"/>
+              <ellipse cx="122" cy="100" rx="7" ry="4" fill="rgba(255,150,130,.3)"/>
+              <!-- Carita en el bowl -->
+              <circle cx="72" cy="110" r="2" fill="#8B5E3C" opacity=".6"/>
+              <circle cx="88" cy="110" r="2" fill="#8B5E3C" opacity=".6"/>
+              <path d="M74 118 Q80 123 86 118" stroke="#8B5E3C" stroke-width="1.5" stroke-linecap="round" fill="none" opacity=".6"/>
+              <!-- Gradiente definición -->
+              <defs>
+                <linearGradient id="bowlGrad" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="rgba(220,160,80,.0)"/>
+                  <stop offset="100%" stop-color="rgba(140,90,30,.3)"/>
+                </linearGradient>
+              </defs>
+            </svg>
+          </div>
+          <span class="card-label">Rice</span>
+        </button>
+
+        <!-- ── CR7 ── -->
+        <button class="menu-card card-cr7" data-target="view-cr7" aria-label="Abrir sección CR7">
+          <!-- Número de fondo -->
+          <span class="cr7-card-bg-number">7</span>
+          <!-- Badges scrapbook -->
+          <span class="cr7-badge cr7-badge-siuu">Siuuu!</span>
+          <span class="cr7-badge cr7-badge-goat">🐐 GOAT</span>
+
+          <div class="card-img-area">
+            <!-- Placeholder de imagen PNG de CR7 -->
+            <div class="cr7-photo-placeholder">
+              <!-- Silueta detallada celebrando el "Siuu" -->
+              <img class="card-silhouette" src="cr7.gif" alt="Cristiano Ronaldo"> 
+            </div>
+          </div>
+          <span class="card-label" style="color:var(--ink);position:relative;z-index:5;">CR7</span>
+        </button>
+
+      </div><!-- fin menu-grid -->
+    </div>
+
+  </div><!-- fin view-menu -->
+
+
+  <!-- ══════════════════════════════════════════════════════
+       VISTA 3 — LETTER (carta romántica)
+  ══════════════════════════════════════════════════════ -->
+  <div class="view section-view slide-up" id="view-letter">
+    <div class="section-inner">
+
+      <button class="btn-back" data-target="view-menu">← volver</button>
+
+      <div class="letter-wrap">
+
+        <!-- ★ FECHA DE LA CARTA ★ -->
+        <p class="letter-header">Mayo 2025</p>
+
+        <!-- ★ SALUDO ★ -->
+        <p class="letter-salutation">Querido Brayan,</p>
+
+        <!-- ================================================================
+             BLOQUES DE TEXTO DE LA CARTA
+             Cada <div class="text-block" contenteditable="true"> es editable
+             directamente en el navegador si quieres rellenarlo en vivo.
+             O simplemente escribe el texto entre las etiquetas.
+             ================================================================ -->
+
+        <!-- ★ PÁRRAFO 1 ★ -->
+        <div class="text-block" contenteditable="true"
+          data-placeholder="Escribe aquí tu primer mensaje...">
+          Es curioso cómo fuiste la excepción desde el primer día que nos conocimos, el día en que me animé a seguir hablándote y hasta a enviarte solicitud, cosa que en ese momento juraba no hacer nunca. Yo pienso y afirmo que fue parte clave de mi destino, era algo que tenia que hacer. Ahora mismo no me imagino qué habría sido de mí sin conocerte. A lo largo de este tiempo con vos eh aprendido mucho de mi misma, conocí fortalezas y defectos, eh aprendido a lidiar y mejorar con estos; aunque se que me falta mucho aún perdona; pero ahora miro el techo y pienso en que tuve suerte en crecer junto a alguien noble, dulce y amable como vos. Me has ayudado a centrar mis pensamientos, mis sueños y mis emociones. Me has apoyado de incontables maneras, y eso es algo por lo que te estaré eternamente agradecida, sin importar qué.
+          Y quiero que nunca olvides que yo confío en vos y en todo lo que sos capaz. Me lo has demostrado. Puedo decir que sos esa persona por la que apostaría todo al rojo sin siquiera dudarlo. 
+        </div>
+
+        <br>
+
+        <!-- ★ PÁRRAFO 2 ★ -->
+        <div class="text-block" contenteditable="true"
+          data-placeholder="Escribe aquí tu segundo mensaje...">
+          Y por último, que siempre te desearé el mayor de los éxitos, feliz diecinueve cumpleaños nene. ♡
+        </div>
+
+        <br>
+
+        <!-- ★ PÁRRAFO 3 (espacio extra) ★ -->
+        <div class="text-block" contenteditable="true"
+          data-placeholder="Espacio para otro pensamiento especial...">
+        </div>
+
+        <!-- Firma -->
+        <div class="letter-firma">
+          <!-- ★ FIRMA ★ -->
+          <p>con cariño siempre, Nicole</p>
+          <!-- ★ TU NOMBRE ★ -->
+          <small>— A. &nbsp;·&nbsp; Mayo 2025</small>
+        </div>
+
+      </div><!-- fin letter-wrap -->
+    </div>
+  </div><!-- fin view-letter -->
+
+
+  <!-- ══════════════════════════════════════════════════════
+       VISTA 4 — RICE 🍚
+  ══════════════════════════════════════════════════════ -->
+  <div class="view section-view slide-up" id="view-rice">
+    <div class="section-inner">
+
+      <button class="btn-back" data-target="view-menu">← volver</button>
+
+      <div class="rice-wrap">
+
+        <!-- Imagen central: bowl de arroz -->
+        <div class="rice-center">🍚</div>
+
+        <!-- ★ TÍTULO DIVERTIDO ★ -->
+        <p style="font-family:var(--fs);font-size:clamp(1.4rem,4vw,1.8rem);color:#fff;text-align:center;text-shadow:0 2px 10px rgba(0,0,0,.4);">
+          ya que te encanta el arroz 🍚
+        </p>
+
+        <!-- Notas alrededor -->
+        <div class="rice-notes">
+
+          <!-- ★ NOTA 1 ★ -->
+          <div class="rice-note">
+            <span class="rice-note-label">confirmado ✦</span>
+            <div class="text-block" contenteditable="true"
+              data-placeholder="Escribe algo divertido aquí...">
+              Sin importar el dia o el lugar, siempre tenés un plato de arroz jansjfa (por eso esta seccion)
+            </div>
+          </div>
+
+          <!-- ★ NOTA 2 ★ -->
+          <div class="rice-note">
+            <span class="rice-note-label">A pesar de todo ✦</span>
+            <div class="text-block" contenteditable="true"
+              data-placeholder="Otra nota aquí...">
+              Es lindo pensar que de alguna forma, una parte de nosotros siempre va a existir en el otro, así sea pequeño como un grano de arroz.
+            </div>
+          </div>
+
+          <!-- ★ NOTA 3 ★ -->
+          <div class="rice-note">
+            <span class="rice-note-label">Juro que ✦</span>
+            <div class="text-block" contenteditable="true"
+              data-placeholder="Algo más...">
+              No perderé la oportunidad de invitarte un buen arroz chaufa en un futuro, y si querés el combo completo bueno entonces lo acompaño con su broaster ajsnfjak
+            </div>
+          </div>
+
+          <!-- ★ NOTA 4 ★ -->
+          <div class="rice-note">
+            <span class="rice-note-label">Creo que ✦</span>
+            <div class="text-block" contenteditable="true"
+              data-placeholder="Escribe aquí...">
+              Nunca estuvo en mis planes asociar emocionalmente el arroz con una persona, pero acá estamos. Te quiero tarado.
+            </div>
+          </div>
+
+        </div><!-- fin rice-notes -->
+      </div>
+    </div>
+  </div><!-- fin view-rice -->
+
+
+  <!-- ══════════════════════════════════════════════════════
+       VISTA 5 — CR7 ⚽
+  ══════════════════════════════════════════════════════ -->
+  <div class="view section-view slide-up" id="view-cr7">
+    <div class="section-inner">
+
+      <button class="btn-back" data-target="view-menu">← volver</button>
+
+      <div class="cr7-wrap">
+
+        <!-- Número iconic -->
+        <p class="cr7-number">7</p>
+
+        <!-- ★ Silueta / imagen CR7 ★ -->
+        <!-- Para usar PNG real: borra el SVG y descomenta:
+             <img class="cr7-hero" src="cr7.png" alt="Cristiano Ronaldo"> -->
+        <img class="cr7-hero" src="cr7new.gif" alt="Cristiano Ronaldo">
+        
+        <!-- ★ TÍTULO CR7 ★ -->
+        <p class="cr7-header-text">Re bicho como el bicho</p>
+
+        <!-- Notas sobre CR7 -->
+        <div class="cr7-notes">
+
+          <!-- ★ NOTA CR7 1 ★ -->
+          <div class="cr7-note">
+            <span class="cr7-note-label">Me encantaría ✦</span>
+            <div class="text-block" contenteditable="true"
+              data-placeholder="Escribe sobre su mejor gol...">
+              Verte jugando fútbol, porque por si no sabias yo soy experta cazatalentos y tambien la que llevó a cr7 al Sporting de Lisboa, sep asi mismo.
+            </div>
+          </div>
+
+          <!-- ★ NOTA CR7 2 ★ -->
+          <div class="cr7-note">
+            <span class="cr7-note-label">Creo en vos ✦</span>
+            <div class="text-block" contenteditable="true"
+              data-placeholder="Una frase de CR7...">
+              Capaz no sos Cristiano Ronaldo todavía, pero el optimismo lo comparten y es una fortaleza que no muchos tienen
+            </div>
+          </div>
+
+          <!-- ★ NOTA CR7 3 ★ -->
+          <div class="cr7-note">
+            <span class="cr7-note-label">Recuerdo ✦</span>
+            <div class="text-block" contenteditable="true"
+              data-placeholder="¿Por qué admiras a Ronaldo?...">
+              Cuando me obligaste a cantar el tema de cr7, creo que te demandare por atentar contra mi imagen, ese video debe eliminarse de la faz de la tierra 😓
+            </div>
+          </div>
+
+          <!-- ★ NOTA CR7 4 ★ -->
+          <div class="cr7-note">
+            <span class="cr7-note-label">SIUUUUUU ✦</span>
+            <div class="text-block" contenteditable="true"
+              data-placeholder="Si le pudieras decir algo...">
+              SIUUUUUUUUU VAMOS CRISTIANO ESTE ES TU MUNDIAL 🐐
+            </div>
+          </div>
+
+          <!-- ★ NOTA ANCHA (ocupa todo el ancho) ★ -->
+          <div class="cr7-note full">
+            <span class="cr7-note-label">y así como CR7 ✦</span>
+            <div class="text-block" contenteditable="true"
+              data-placeholder="Un mensaje especial relacionado a CR7 y Brayan...">
+              Vos tambien seguis dando lo mejor cada dia, y aunque a veces hayan momentos difíciles, momentos donde las cosas no salgan como esperabas, o momentos donde dudes de vos mismo, quiero que sepas que siempre vas a encontrar la manera de seguir adelante, y entender que todo es parte del crecimiento, que sin derrotas no hay victorias. Y tambien que siempre podrás contar conmigo para lo que necesites, en lo bueno y en lo malo. Te adoro tarado, feliz cumpleaños ♡
+            </div>
+          </div>
+
+        </div><!-- fin cr7-notes -->
+      </div>
+    </div>
+  </div><!-- fin view-cr7 -->
+
+
+  <script>
+    /* ════════════════════════════════════════════
+       SISTEMA DE NAVEGACIÓN ENTRE VISTAS
+    ════════════════════════════════════════════ */
+    function goTo(id) {
+      // Quita .active de todas
+      document.querySelectorAll('.view').forEach(function(v) {
+        v.classList.remove('active');
+      });
+      // Activa la vista destino
+      const target = document.getElementById(id);
+      if (target) {
+        // Pequeño delay para que la transición de salida se vea
+        setTimeout(function() {
+          target.classList.add('active');
+          target.scrollTop = 0;
+        }, 60);
+      }
+    }
+
+    /* Botón "Abrir" en intro → menú */
+    document.getElementById('btn-open').addEventListener('click', function() {
+      goTo('view-menu');
+      // Mostrar reproductor de música
+      document.getElementById('music-player').classList.add('visible');
+    });
+
+    /* Tarjetas del menú → secciones */
+    document.querySelectorAll('[data-target]').forEach(function(el) {
+      el.addEventListener('click', function() {
+        goTo(this.dataset.target);
+      });
+    });
+
+    /* ════════════════════════════════════════════
+       REPRODUCTOR DE MÚSICA
+    ════════════════════════════════════════════ */
+    var audio   = document.getElementById('bg-audio');
+    var btnMusic = document.getElementById('btn-music');
+    var playing = false;
+
+    btnMusic.addEventListener('click', function() {
+      if (playing) {
+        audio.pause();
+        btnMusic.textContent = '▶';
+        btnMusic.classList.remove('playing');
+        playing = false;
+      } else {
+        var playPromise = audio.play();
+        if (playPromise !== undefined) {
+          playPromise.then(function() {
+            btnMusic.textContent = '⏸';
+            btnMusic.classList.add('playing');
+            playing = true;
+          }).catch(function() {
+            /* sin fuente de audio cargada — silencioso */
+          });
+        }
+      }
+    });
+
+    /* ════════════════════════════════════════════
+       PARTÍCULAS FLOTANTES
+    ════════════════════════════════════════════ */
+    (function() {
+      var container = document.getElementById('floaties');
+      var symbols = ['♡','✦','·','✿','♡','✦','♡','✦','·','♡'];
+      symbols.forEach(function(s) {
+        var el = document.createElement('span');
+        el.className = 'floatie';
+        el.textContent = s;
+        var op  = (Math.random() * .1 + .04).toFixed(2);
+        el.style.cssText =
+          'left:'   + (Math.random()*100).toFixed(1) + '%;' +
+          'color:'  + (Math.random()>.5 ? '#e8b96a' : '#fff') + ';' +
+          '--fs2:'  + (Math.random()*12+8).toFixed(0) + 'px;' +
+          '--dur:'  + (Math.random()*16+12).toFixed(1) + 's;' +
+          '--del:'  + (Math.random()*14).toFixed(1)   + 's;' +
+          '--rot:'  + (Math.random()*30-15).toFixed(1)+ 'deg;' +
+          '--op:'   + op + ';';
+        container.appendChild(el);
+      });
+    })();
+  </script>
+
+</body>
+</html>
